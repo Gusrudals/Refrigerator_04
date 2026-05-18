@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>레시피 추천 — Step 2 준비</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0f1419;
+        --text: #e8eef5;
+        --muted: #8fa3bc;
+        --accent: #3d9eff;
+      }
+      body {
+        font-family: "Noto Sans KR", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        min-height: 100dvh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+      .card {
+        max-width: 420px;
+        background: #1a2332;
+        border-radius: 12px;
+        padding: 1.5rem;
+        border: 1px solid #2d3f56;
+      }
+      h1 {
+        font-size: 1.25rem;
+        margin: 0 0 0.5rem;
+      }
+      p {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+      ul {
+        padding-left: 1.2rem;
+        margin: 1rem 0;
+      }
+      a {
+        color: var(--accent);
+      }
+      .empty {
+        color: #ffb4b4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>레시피 추천 (2단계)</h1>
+      <p id="status">재료 정보를 불러오는 중…</p>
+      <ul id="list"></ul>
+      <p><a href="/">← 1단계로 돌아가기</a></p>
+    </div>
+    <script>
+      const key = "refrigerator_step1_result";
+      const status = document.getElementById("status");
+      const list = document.getElementById("list");
+
+      try {
+        const raw = sessionStorage.getItem(key);
+        if (!raw) {
+          status.textContent = "전달된 재료 정보가 없습니다.";
+          status.className = "empty";
+        } else {
+          const data = JSON.parse(raw);
+          status.textContent =
+            data.summary || "아래 재료로 2단계 레시피 생성이 진행됩니다.";
+          (data.ingredients || []).forEach((item) => {
+            const li = document.createElement("li");
+            let text = item.name;
+            if (item.quantity) text += " (" + item.quantity + ")";
+            if (item.uncertain) text += " — 확인 필요";
+            li.textContent = text;
+            list.appendChild(li);
+          });
+        }
+      } catch {
+        status.textContent = "재료 정보를 읽을 수 없습니다.";
+        status.className = "empty";
+      }
+    </script>
+  </body>
+</html>
